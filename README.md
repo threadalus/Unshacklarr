@@ -329,7 +329,7 @@ DownStream is a **single-user self-hosted tool**. Anyone with its password contr
 | **Supply chain** | 7 direct runtime dependencies (`aiohttp`, `apprise`, `pyyaml`, `requests`, `pywebpush`, `cryptography`, `py-vapid`; 28 total packages) pinned in `uv.lock`; Docker and CI verify downloaded tools by SHA-256; DRM stays inside `unshackle serve`. |
 
 **Verification performed:**
-- **Automated security regression tests** on every push (key-on-URL-change isolation, file permissions, symlink/path traversal, concurrent login burst limits, token masking, ReDoS in translations, `/api/v1` scoping).
+- **Automated security regression tests** on every pull request (key-on-URL-change isolation, file permissions, symlink/path traversal, concurrent login burst limits, token masking, ReDoS in translations, `/api/v1` scoping).
 - **Multi-agent security audit (October 2026):** 10 attack surfaces reviewed with adversarial verification; 0 critical/high findings, 10 medium findings fixed (including burst login limit bypass, masked notification tokens, push revocation on password change, self-hosted terminal, translation regex hardening, shared-folder symlinks, and SHA-256 pinning).
 - **Continuous reviews & history scan:** prior multi-agent review findings fixed and full repository history scanned for secrets and personal data before publishing.
 
@@ -503,7 +503,7 @@ and `.mt`, monospaced text such as a file's name or path.
 
 #### Continuous integration
 
-Tests run on every push in both GitHub Actions (`.github/workflows/ci.yml`) and Forgejo (`.forgejo/workflows/ci.yml`). On `main`, each builds and pushes `:latest` and the first 12 characters of the commit. While the new web UI is built, its branch `feat/beta-ui-rebuild` is pushed as `:beta` and its commit, never `:latest`. Version tags retag the existing commit image (`tools/ci/retag.sh`) and publish a GitHub Release from the changelog (`ghcr.io/<owner>/downstream` and `ghcr.io/<owner>/unshacklarr`; Forgejo requires `REGISTRY_TOKEN`).
+Tests run on every pull request and on every push to `main` in both GitHub Actions (`.github/workflows/ci.yml`) and Forgejo (`.forgejo/workflows/ci.yml`). On `main`, each builds and pushes `:latest` and the first 12 characters of the commit. While the new web UI is built, its branch `feat/beta-ui-rebuild` is pushed as `:beta` and its commit, never `:latest`. Version tags retag the existing commit image (`tools/ci/retag.sh`) and publish a GitHub Release from the changelog (`ghcr.io/<owner>/downstream` and `ghcr.io/<owner>/unshacklarr`; Forgejo requires `REGISTRY_TOKEN`).
 
 </details>
 

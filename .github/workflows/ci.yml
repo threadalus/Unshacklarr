@@ -1,4 +1,4 @@
-# GitHub's twin of .forgejo/workflows/ci.yml: tests on every push; on main, the image too, pushed
+# GitHub's twin of .forgejo/workflows/ci.yml: tests on every pull request and on main; on main, the image too, pushed
 # to GitHub's container registry as ghcr.io/<owner>/downstream:latest and :<commit> (and the same under
 # ghcr.io/<owner>/unshacklarr, the name before the rename). A version tag
 # (v0.2.0) puts :0.2.0 on the image main built for that commit (tools/ci/retag.sh), built only if
@@ -7,7 +7,9 @@
 # the workflow's own token may write packages and releases.
 name: CI
 on:
-  push:
+  push:  # other branches are tested by their pull request, so each commit is tested once
+    branches: [main, feat/beta-ui-rebuild]
+    tags: ['v*']
   pull_request:
   workflow_dispatch:  # a run by hand, from the Actions tab
 
