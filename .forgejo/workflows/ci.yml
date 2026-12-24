@@ -1,4 +1,4 @@
-# Tests on every push; on main, the image too, pushed to this Forgejo's container registry as
+# Tests on every pull request and on main; on main, the image too, pushed to this Forgejo's container registry as
 # <server>/<owner>/downstream:latest and :<commit> (and the same under <owner>/unshacklarr, the name
 # before the rename). A version tag (v0.2.0) puts :0.2.0 on the image
 # main built for that commit (tools/ci/retag.sh), built only if there is none. The beta UI's branch
@@ -6,7 +6,9 @@
 # The push needs a REGISTRY_TOKEN secret: a Forgejo token with the write:package scope.
 name: CI
 on:
-  push:
+  push:  # other branches are tested by their pull request, so each commit is tested once
+    branches: [main, feat/beta-ui-rebuild]
+    tags: ['v*']
   pull_request:
 
 jobs:
