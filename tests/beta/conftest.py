@@ -22,8 +22,8 @@ import unshacklarr.backend
 import unshacklarr.sync
 import unshacklarr.web
 
-# shortcut: short so the xfailed paths fail fast; raise it if the new UI needs longer offline
-expect.set_options(timeout=2_000)
+# Playwright's own 5 s: with tests on parallel workers, a busy machine can take past 2 s to draw what a click asked for
+expect.set_options(timeout=5_000)
 
 # what the environment fills in for a new install: a developer's own shell must not reach the tests
 SETTINGS_ENV = (
