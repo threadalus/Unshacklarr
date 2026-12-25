@@ -25,8 +25,12 @@ test = [
     "axe-playwright-python>=0.1.8,<0.1.10",  # the beta UI's a11y scan; 0.1.10 needs Python 3.11
     "pytest>=8",
     "pytest-playwright>=0.7",  # the beta UI's browser tests
+    "pytest-xdist>=3",
     "responses>=0.25",
 ]
+
+[tool.pytest.ini_options]
+addopts = "-n auto"  # how many workers: tests/conftest.py; -n0 for one process
 
 [build-system]
 requires = ["hatchling"]

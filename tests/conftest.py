@@ -12,6 +12,15 @@ atexit.register(
 )  # removed when the run ends, without the ResourceWarning of an implicit cleanup
 os.environ["UNSHACKLARR_DATA"] = DATA.name
 
+
+def pytest_xdist_auto_num_workers(config):
+    """Half the cores, 4 at most: more starves the browser tests of the time their waits allow. Test files named one
+    by one stay in this process, where starting workers would cost more than it saves."""
+    if all(".py" in arg for arg in config.args):
+        return 0
+    return max(1, min(4, (os.cpu_count() or 2) // 2))
+
+
 # The settings the app reads from the environment (sync.SETTINGS_FROM_ENV, TZ aside): exported in the shell, they would
 # send the tests to a real Sonarr or unshackle (#581). A test that needs one sets it itself.
 for name in (
