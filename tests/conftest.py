@@ -2,6 +2,8 @@ import atexit
 import os
 import tempfile
 
+import pytest
+
 # Importing the app loads config.yaml from its data folder, by default this machine's install (#585): every test gets a
 # temporary one, and a test that needs its own sets UNSHACKLARR_DATA itself. A DOWNSTREAM_DATA exported in the shell
 # would win over both and send the tests' writes to a real install.
@@ -13,6 +15,7 @@ atexit.register(
 os.environ["UNSHACKLARR_DATA"] = DATA.name
 
 
+@pytest.hookimpl(optionalhook=True)  # pytest-xdist may be missing from an older venv
 def pytest_xdist_auto_num_workers(config):
     """Half the cores, 4 at most: more starves the browser tests of the time their waits allow. Test files named one
     by one stay in this process, where starting workers would cost more than it saves."""
