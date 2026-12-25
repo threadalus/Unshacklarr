@@ -1,5 +1,7 @@
 import atexit
 import os
+import shutil
+import socket
 import tempfile
 
 # Importing the app loads config.yaml from its data folder, by default this machine's install (#585): every test gets a
@@ -28,3 +30,20 @@ for name in (
     "SONARR_DOWNLOADS",
 ):
     os.environ.pop(name, None)
+
+# No test may reach past this machine's test doubles. An installed unshackle would be started for real, and waited on
+# for up to 90 s; every app a test starts would ask github.com for the latest release. CI has no unshackle at all.
+_which, _getaddrinfo = shutil.which, socket.getaddrinfo
+
+
+def _no_installed_unshackle(cmd, *args, **kwargs):
+    return None if cmd == "unshackle" else _which(cmd, *args, **kwargs)
+
+
+def _no_github(host, *args, **kwargs):
+    if host == "github.com":
+        raise socket.gaierror(socket.EAI_NONAME, "the tests are offline")
+    return _getaddrinfo(host, *args, **kwargs)
+
+
+shutil.which, socket.getaddrinfo = _no_installed_unshackle, _no_github

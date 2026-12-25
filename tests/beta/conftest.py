@@ -86,7 +86,8 @@ def serve(app: aioweb.Application) -> tuple[str, Callable[[], None]]:
     """The app on 127.0.0.1 and a free port, in its own thread and event loop (Playwright's sync API owns this one)."""
     loop = asyncio.new_event_loop()
     # the page outlives its server (offline_page, autouse, takes it first): its live stream is cut, not awaited a minute
-    runner = aioweb.AppRunner(app, shutdown_timeout=0.1)
+    # aiohttp waits it out twice for that stream, so it is all of a test's teardown: 0.1 here cost 0.2 s a test
+    runner = aioweb.AppRunner(app, shutdown_timeout=0.01)
 
     async def up() -> int:
         await runner.setup()
